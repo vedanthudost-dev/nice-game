@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Diamond Heist | Detective Game</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b111b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #162638;
+  padding: 20px;
+  border-bottom: 2px solid gold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  color: gold;
+  margin: 0;
+}
+
+h2 {
+  color: #f2cb75;
+}
+
+#timer {
+  font-size: 30px;
+  color: #ffcc55;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.panel {
+  background: #192a3b;
+  border: 1px solid #40586e;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+button {
+  background: #314960;
+  color: white;
+  border: 1px solid #68819a;
+  padding: 12px;
+  margin: 5px;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+button:hover {
+  background: #526d83;
+  border-color: gold;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.objects {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.object {
+  background: #101d2b;
+  min-height: 90px;
+  text-align: left;
+}
+
+.object.collected {
+  border-color: #4cce97;
+  color: #a6f4ca;
+}
+
+#evidence {
+  color: #a6f4ca;
+  line-height: 2;
+}
+
+#journal {
+  color: #bcd0df;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.suspects {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.suspect {
+  background: #101e2c;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #456078;
+}
+
+.suspect h3 {
+  color: gold;
+}
+
+.suspect p {
+  min-height: 65px;
+}
+
+.accuse {
+  background: #79383e;
+  border-color: #d56b72;
+}
+
+.accuse:hover {
+  background: #a34850;
+}
+
+#attempts {
+  color: #ffab91;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* CINEMATIC INTRO */
+
+#intro {
+  position: fixed;
+  inset: 0;
+  background: #02050a;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.cinema {
+  width: 100%;
+  max-width: 750px;
+  background: #101d2b;
+  border: 2px solid #b49755;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.cinema h2 {
+  padding: 15px;
+  margin: 0;
+  text-align: center;
+}
+
+.screen {
+  height: 350px;
+  position: relative;
+  background:
+    radial-gradient(circle, #365a74, #08121f);
+  overflow: hidden;
+}
+
+.vault {
+  position: absolute;
+  width: 220px;
+  height: 260px;
+  background: linear-gradient(90deg,
+    #344a60, #677e8d, #243847);
+  border: 10px solid #8ca1ae;
+  border-radius: 100px 100px 10px 10px;
+  left: 50%;
+  top: 35px;
+  transform: translateX(-50%);
+}
+
+.vault::after {
+  content: "✣";
+  position: absolute;
+  font-size: 100px;
+  color: #172c3f;
+  left: 55px;
+  top: 50px;
+}
+
+.diamond {
+  position: absolute;
+  width: 80px;
+  height: 90px;
+  left: calc(50% - 40px);
+  top: 130px;
+  background: linear-gradient(
+    135deg,
+    white,
+    cyan,
+    #0074ae
+  );
+  clip-path: polygon(
+    20% 0,
+    80% 0,
+    100% 35%,
+    50% 100%,
+    0 35%
+  );
+  filter: drop-shadow(0 0 20px cyan);
+  animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.8);
+  }
+}
+
+.thief {
+  position: absolute;
+  width: 95px;
+  height: 180px;
+  background: #050a10;
+  border-radius: 50px 50px 0 0;
+  bottom: 0;
+  right: -150px;
+  transition: 1.5s;
+}
+
+.thief::before {
+  content: "";
+  position: absolute;
+  background: #050a10;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  top: -45px;
+  left: 10px;
+}
+
+.cinemaText {
+  padding: 20px;
+  text-align: center;
+  font-size: 18px;
+  min-height: 90px;
+}
+
+#progress {
+  height: 5px;
+  background: gold;
+  width: 0%;
+}
+
+#skip {
+  display: block;
+  margin: 10px auto 20px;
+}
+
+.sceneTitle {
+  position: absolute;
+  bottom: 15px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 24px;
+  color: white;
+  font-weight: bold;
+  text-shadow: 0 3px 10px black;
+}
+
+@media(max-width: 700px) {
+  header {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .suspects,
+  .objects {
+    grid-template-columns: 1fr;
+  }
+
+  .screen {
+    height: 280px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- OPENING CINEMATIC -->
+
+<div id="intro">
+  <div class="cinema">
+
+    <h2>🔴 BANK SECURITY FOOTAGE</h2>
+
+    <div class="screen" id="screen">
+
+      <div class="vault"></div>
+
+      <div class="diamond" id="diamond"></div>
+
+      <div class="thief" id="thief"></div>
+
+      <div class="sceneTitle" id="sceneTitle">
+        THE PRECIOUS DIAMOND
+      </div>
+
+    </div>
+
+    <div class="cinemaText" id="cinemaText">
+      The world's most valuable diamond
+      is locked inside Meridian Bank.
+    </div>
+
+    <div id="progress"></div>
+
+    <button id="skip" onclick="finishIntro()">
+      Skip Intro ⏭
+    </button>
+
+  </div>
+</div>
+
+<!-- GAME -->
+
+<header>
+  <div>
+    <h1>💎 THE DIAMOND HEIST</h1>
+    <p>CASE FILE #042 | DETECTIVE DIVISION</p>
+  </div>
+
+  <div id="timer">10:00</div>
+</header>
+
+<div class="container">
+
+  <div class="panel">
+    <h2>🕵️ Your Mission</h2>
+    <p>
+      A precious diamond has been stolen from
+      Meridian Bank.
+    </p>
+    <p>
+      Investigate the crime scene, gather evidence,
+      interview suspects and identify the thief.
+    </p>
+    <p>
+      You have <b>10 minutes</b> and only
+      <b>2 accusations</b>.
+    </p>
+  </div>
+
+  <div class="panel">
+
+    <h2>🏦 Investigation Areas</h2>
+
+    <div class="rooms">
+      <button onclick="changeRoom('lobby')">
+        🏦 Bank Lobby
+      </button>
+
+      <button onclick="changeRoom('vault')">
+        🔐 Diamond Vault
+      </button>
+
+      <button onclick="changeRoom('office')">
+        🖥️ Security Office
+      </button>
+    </div>
+
+    <h2 id="roomTitle"></h2>
+
+    <p id="roomDescription"></p>
+
+    <div class="objects" id="objects"></div>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>🧤 Evidence Bag</h2>
+
+    <div id="evidence">
+      No evidence collected yet.
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>📋 Detective Journal</h2>
+
+    <div id="journal"></div>
+
+    <button onclick="getHint()">
+      📡 Ask Dispatch for Hint
+    </button>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>👥 Suspects</h2>
+
+    <p id="attempts">
+      Attempts Remaining: 2
+    </p>
+
+    <div class="suspects" id="suspects"></div>
+
+  </div>
+
+</div>
+
+<script>
+
+// ======================
+// GAME SETTINGS
+// ======================
+
+let timeLeft = 600;
+let tries = 2;
+let gameStarted = false;
+let gameOver = false;
+
+let timerInterval;
+
+let currentRoom = "lobby";
+
+let evidence = [];
+
+let inspected = [];
+
+let eliminated = [];
+
+let hintsUsed = 0;
+
+
+// ======================
+// OPENING CINEMATIC
+// ======================
+
+let introStart = Date.now();
+
+let introInterval = setInterval(playIntro, 100);
+
+function playIntro() {
+
+  const elapsed = Date.now() - introStart;
+
+  const progress = Math.min(
+    100,
+    elapsed / 160
+  );
+
+  document.getElementById("progress").style.width =
+    progress + "%";
+
+  const thief = document.getElementById("thief");
+
+  const diamond = document.getElementById("diamond");
+
+  const text = document.getElementById("cinemaText");
+
+  const title = document.getElementById("sceneTitle");
+
+  if (elapsed < 4000) {
+
+    text.innerText =
+      "21:14 - A priceless diamond rests inside the bank vault.";
+
+    title.innerText = "THE ASTER DIAMOND";
+
+  }
+
+  else if (elapsed < 8000) {
+
+    thief.style.right = "15%";
+
+    text.innerText =
+      "21:15 - A mysterious figure enters the vault.";
+
+    title.innerText = "UNKNOWN SUSPECT";
+
+  }
+
+  else if (elapsed < 12000) {
+
+    diamond.style.opacity = "0";
+
+    thief.style.right = "15%";
+
+    text.innerText =
+      "The mysterious figure steals the precious gem!";
+
+    title.innerText = "DIAMOND STOLEN";
+
+  }
+
+  else if (elapsed < 16000) {
+
+    thief.style.right = "-150px";
+
+    document.getElementById("screen")
+      .style.background = "#50171c";
+
+    text.innerText =
+      "21:16 - Security cameras go offline. "
+      + "Three suspects remain.";
+
+    title.innerText = "FIND THE THIEF";
+
+  }
+
+  else {
+    finishIntro();
+  }
+
+}
+
+function finishIntro() {
+
+  if (gameStarted) return;
+
+  clearInterval(introInterval);
+
+  document.getElementById("intro")
+    .style.display = "none";
+
+  gameStarted = true;
+
+  startTimer();
+
+  addJournal(
+    "CASE OPENED: Find the diamond thief."
+  );
+
+}
+
+
+// ======================
+// TIMER
+// ======================
+
+function startTimer() {
+
+  timerInterval = setInterval(function() {
+
+    if (gameOver) return;
+
+    timeLeft--;
+
+    let minutes = Math.floor(timeLeft / 60);
+
+    let seconds = timeLeft % 60;
+
+    document.getElementById("timer").innerText =
+      String(minutes).padStart(2, "0")
+      + ":"
+      + String(seconds).padStart(2, "0");
+
+    if (timeLeft <= 60) {
+      document.getElementById("timer")
+        .style.color = "#ff5555";
+    }
+
+    if (timeLeft <= 0) {
+
+      endGame(
+        false,
+        "TIME UP! The diamond thief escaped."
+      );
+
+    }
+
+  }, 1000);
+
+}
+
+
+// ======================
+// LOCATIONS AND CLUES
+// ======================
+
+const rooms = {
+
+  lobby: {
+    title: "🏦 Bank Lobby",
+
+    description:
+      "Police tape covers the entrance. "
+      + "The bank doors show no signs of damage.",
+
+    objects: [
+
+      {
+        id: "door",
+        name: "🚪 Service Door",
+        clue:
+          "The service door was opened at 21:14 "
+          + "using an employee maintenance pass.",
+        evidence: "Service Door Log"
+      },
+
+      {
+        id: "camera",
+        name: "📹 CCTV Console",
+        clue:
+          "The cameras were manually disabled "
+          + "at 21:16 from the security office.",
+        evidence: "CCTV Report"
+      },
+
+      {
+        id: "register",
+        name: "📔 Visitor Register",
+        clue:
+          "Only employees and authorized technicians "
+          + "were inside the bank after closing.",
+        evidence: "Visitor Register"
+      },
+
+      {
+        id: "glass",
+        name: "🔍 Glass Display",
+        clue:
+          "The display wasn't broken. "
+          + "The thief knew how to open it.",
+        evidence: null
+      }
+
+    ]
+  },
+
+  vault: {
+    title: "🔐 Diamond Vault",
+
+    description:
+      "The vault is open. The diamond is missing. "
+      + "Look around for physical evidence.",
+
+    objects: [
+
+      {
+        id: "keypad",
+        name: "🔢 Vault Keypad",
+        clue:
+          "The vault opened with a security token "
+          + "assigned to Mara Cole.",
+        evidence: "Vault Access Log"
+      },
+
+      {
+        id: "glove",
+        name: "🧤 Dirty Glove",
+        clue:
+          "A glove near the vault contains blue grease "
+          + "used by the maintenance department.",
+        evidence: "Greasy Glove"
+      },
+
+      {
+        id: "fabric",
+        name: "🧵 Jacket Fabric",
+        clue:
+          "A piece of navy technician uniform "
+          + "was caught on the vault door.",
+        evidence: "Fabric Sample"
+      },
+
+      {
+        id: "pedestal",
+        name: "💎 Empty Pedestal",
+        clue:
+          "The diamond was removed without damaging "
+          + "the protective display.",
+        evidence: null
+      }
+
+    ]
+  },
+
+  office: {
+    title: "🖥️ Security Office",
+
+    description:
+      "Computer screens, staff files and "
+      + "security records are scattered around.",
+
+    objects: [
+
+      {
+        id: "message",
+        name: "✉️ Deleted Message",
+        clue:
+          "Recovered message from Mara Cole "
+          + "to Leo Voss: "
+          + "'I'll disable cameras at 21:16. "
+          + "Use the maintenance entrance.'",
+        evidence: "Recovered Message"
+      },
+
+      {
+        id: "keys",
+        name: "🗝️ Key Records",
+        clue:
+          "Leo Voss signed out the maintenance "
+          + "key at 21:03 and never returned it.",
+        evidence: "Key Records"
+      },
+
+      {
+        id: "receipt",
+        name: "🧾 Restaurant Receipt",
+        clue:
+          "Aisha Khan was at a restaurant "
+          + "during the robbery. "
+          + "A witness confirms her alibi.",
+        evidence: "Verified Alibi"
+      },
+
+      {
+        id: "roster",
+        name: "📆 Employee Schedule",
+        clue:
+          "Mara Cole controlled security. "
+          + "Leo Voss worked in maintenance. "
+          + "Aisha Khan was off duty.",
+        evidence: "Employee Schedule"
+      }
+
+    ]
+  }
+
+};
+
+
+// ======================
+// DISPLAY ROOMS
+// ======================
+
+function changeRoom(room) {
+
+  if (gameOver) return;
+
+  currentRoom = room;
+
+  renderRoom();
+
+}
+
+function renderRoom() {
+
+  const room = rooms[currentRoom];
+
+  document.getElementById("roomTitle")
+    .innerText = room.title;
+
+  document.getElementById("roomDescription")
+    .innerText = room.description;
+
+  const container = document.getElementById("objects");
+
+  container.innerHTML = "";
+
+  room.objects.forEach(function(object) {
+
+    const button = document.createElement("button");
+
+    button.className = "object";
+
+    if (evidence.includes(object.evidence)
+        && object.evidence !== null) {
+
+      button.classList.add("collected");
+
+    }
+
+    let label = object.name;
+
+    if (evidence.includes(object.evidence)
+        && object.evidence !== null) {
+
+      label += " ✅";
+
+    }
+
+    button.innerText = label;
+
+    button.onclick = function() {
+      inspectObject(object);
+    };
+
+    container.appendChild(button);
+
+  });
+
+}
+
+
+// ======================
+// INSPECT EVIDENCE
+// ======================
+
+function inspectObject(object) {
+
+  if (!gameStarted || gameOver) return;
+
+  inspected.push(object.id);
+
+  let collect = false;
+
+  if (object.evidence
+      && !evidence.includes(object.evidence)) {
+
+    collect = confirm(
+      "🔎 INSPECTION REPORT\n\n"
+      + object.name
+      + "\n\n"
+      + object.clue
+      + "\n\nCollect this evidence?"
+    );
+
+  }
+
+  else {
+
+    alert(
+      "🔎 INSPECTION REPORT\n\n"
+      + object.clue
+    );
+
+  }
+
+  if (collect) {
+
+    evidence.push(object.evidence);
+
+    addJournal(
+      "COLLECTED: " + object.evidence
+    );
+
+    updateEvidence();
+
+  }
+
+  renderRoom();
+
+}
+
+function updateEvidence() {
+
+  const bag = document.getElementById("evidence");
+
+  bag.innerHTML = "";
+
+  if (evidence.length === 0) {
+
+    bag.innerText = "No evidence collected yet.";
+
+    return;
+  }
+
+  evidence.forEach(function(item) {
+
+    const div = document.createElement("div");
+
+    div.innerText = "✅ " + item;
+
+    bag.appendChild(div);
+
+  });
+
+}
+
+
+// ======================
+// DETECTIVE JOURNAL
+// ======================
+
+function addJournal(message) {
+
+  const journal = document.getElementById("journal");
+
+  const entry = document.createElement("p");
+
+  entry.innerText = "📌 " + message;
+
+  journal.prepend(entry);
+
+}
+
+function getHint() {
+
+  if (gameOver || !gameStarted) return;
+
+  const hints = [
+
+    "Look at the service entrance records.",
+
+    "Check the deleted message in the security office.",
+
+    "Which suspect had a maintenance key?",
+
+    "Compare the dirty glove and technician uniform."
+
+  ];
+
+  let index = Math.min(
+    hintsUsed,
+    hints.length - 1
+  );
+
+  alert("📡 DISPATCH HINT\n\n" + hints[index]);
+
+  hintsUsed++;
+
+}
+
+
+// ======================
+// SUSPECTS
+// ======================
+
+const suspects = [
+
+  {
+    id: "aisha",
+    name: "Aisha Khan",
+    role: "Bank Manager",
+    statement:
+      "I left the bank at nine. "
+      + "I went to dinner. "
+      + "You can verify my location."
+  },
+
+  {
+    id: "mara",
+    name: "Mara Cole",
+    role: "Security Chief",
+    statement:
+      "The cameras failed automatically. "
+      + "I did not disable them."
+  },
+
+  {
+    id: "leo",
+    name: "Leo Voss",
+    role: "Maintenance Technician",
+    statement:
+      "I was fixing the elevator. "
+      + "I never went near the diamond vault."
+  }
+
+];
+
+function renderSuspects() {
+
+  const container = document.getElementById("suspects");
+
+  container.innerHTML = "";
+
+  suspects.forEach(function(suspect) {
+
+    const card = document.createElement("div");
+
+    card.className = "suspect";
+
+    const title = document.createElement("h3");
+
+    title.innerText = suspect.name;
+
+    const role = document.createElement("p");
+
+    role.innerText = suspect.role;
+
+    const interview = document.createElement("button");
+
+    interview.innerText = "🎤 Interview";
+
+    interview.onclick = function() {
+
+      if (!gameStarted || gameOver) return;
+
+      alert(
+        suspect.name
+        + ":\n\n"
+        + suspect.statement
+      );
+
+      addJournal(
+        "Interviewed " + suspect.name
+      );
+
+    };
+
+    const accuseButton = document.createElement("button");
+
+    accuseButton.className = "accuse";
+
+    accuseButton.innerText = "🚨 Accuse";
+
+    if (eliminated.includes(suspect.id)) {
+      accuseButton.disabled = true;
+      accuseButton.innerText = "❌ Cleared";
+    }
+
+    accuseButton.onclick = function() {
+
+      accuseSuspect(suspect);
+
+    };
+
+    card.appendChild(title);
+    card.appendChild(role);
+    card.appendChild(interview);
+    card.appendChild(accuseButton);
+
+    container.appendChild(card);
+
+  });
+
+}
+
+
+// ======================
+// ACCUSATION SYSTEM
+// ======================
+
+function accuseSuspect(suspect) {
+
+  if (!gameStarted || gameOver) return;
+
+  if (eliminated.includes(suspect.id)) return;
+
+  const answer = confirm(
+    "🚨 FINAL ACCUSATION\n\n"
+    + "Are you sure "
+    + suspect.name
+    + " stole the diamond?"
+  );
+
+  if (!answer) return;
+
+  if (suspect.id === "leo") {
+
+    endGame(
+      true,
+      "CASE SOLVED!\n\n"
+      + "Leo Voss stole the diamond!\n\n"
+      + "Mara Cole helped him disable "
+      + "the cameras.\n\n"
+      + "You caught the thief!"
+    );
+
+    return;
+  }
+
+  tries--;
+
+  eliminated.push(suspect.id);
+
+  document.getElementById("attempts").innerText =
+    "Attempts Remaining: " + tries;
+
+  addJournal(
+    "WRONG ACCUSATION: " + suspect.name
+  );
+
+  renderSuspects();
+
+  if (tries === 0) {
+
+    endGame(
+      false,
+      "GAME OVER!\n\n"
+      + "Both accusations were incorrect.\n\n"
+      + "The real thief was Leo Voss."
+    );
+
+  }
+
+  else {
+
+    alert(
+      "❌ WRONG SUSPECT!\n\n"
+      + suspect.name
+      + " did not steal the diamond.\n\n"
+      + "You have ONE attempt remaining!"
+    );
+
+  }
+
+}
+
+
+// ======================
+// END GAME
+// ======================
+
+function endGame(won, message) {
+
+  if (gameOver) return;
+
+  gameOver = true;
+
+  clearInterval(timerInterval);
+
+  const icon = won ? "🏆" : "💀";
+
+  alert(icon + "\n\n" + message);
+
+  const restart = confirm(
+    "Would you like to play again?"
+  );
+
+  if (restart) {
+    location.reload();
+  }
+
+}
+
+
+// ======================
+// INITIALIZE
+// ======================
+
+renderRoom();
+
+renderSuspects();
+
+updateEvidence();
+
+</script>
+
+</body>
+</html>
